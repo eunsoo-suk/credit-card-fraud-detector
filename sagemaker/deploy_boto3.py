@@ -20,12 +20,10 @@ import time
 
 import boto3
 
-REGION = "us-east-1"
-BUCKET = "fraud-sagemaker-658980432945"
-ROLE = "arn:aws:iam::658980432945:role/fraud-sagemaker-training-role"
+from aws_config import ENDPOINT, REGION, ROOT, bucket_and_role
+
+# Public AWS-owned image for the SKLearn 1.2-1 framework in us-east-1 (not your account).
 IMAGE = "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-scikit-learn:1.2-1-cpu-py3"
-ENDPOINT = "fraud-detector-serverless"
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -58,6 +56,10 @@ def latest_job(sm):
 def deploy(sm, job, memory, concurrency):
     d = sm.describe_training_job(TrainingJobName=job)
     model_data = d["ModelArtifacts"]["S3ModelArtifacts"]
+    bucket, role = bucket_and_role()
+    # The SDK uploads inference code to code/<job>/source/sourcedir.tar.gz and records it here.
+    submit_dir = d.get("HyperParameters", {}).get("sagemaker_submit_directory", "").strip('"')
+    submit_dir = submit_dir or f"s3://{bucket}/code/sourcedir.tar.gz"
     print("job:", job)
     for m in d.get("FinalMetricDataList", []):
         print(f"  {m['MetricName']} = {m['Value']:.4f}")
@@ -66,10 +68,10 @@ def deploy(sm, job, memory, concurrency):
     model_name, config_name = f"{job}-model", f"{job}-serverless"
     try:
         sm.create_model(
-            ModelName=model_name, ExecutionRoleArn=ROLE,
+            ModelName=model_name, ExecutionRoleArn=role,
             PrimaryContainer={"Image": IMAGE, "ModelDataUrl": model_data, "Environment": {
                 "SAGEMAKER_PROGRAM": "inference.py",
-                "SAGEMAKER_SUBMIT_DIRECTORY": f"s3://{BUCKET}/code/sourcedir.tar.gz",
+                "SAGEMAKER_SUBMIT_DIRECTORY": submit_dir,
                 "SAGEMAKER_REGION": REGION, "SAGEMAKER_CONTAINER_LOG_LEVEL": "20"}},
             Tags=[{"Key": "project", "Value": "credit-card-fraud-detector"}])
         print("created model", model_name)

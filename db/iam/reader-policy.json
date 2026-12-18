@@ -9,9 +9,9 @@
                 "dynamodb:Query"
             ],
             "Resource": [
-                "arn:aws:dynamodb:us-east-1:658980432945:table/FraudTransactions",
-                "arn:aws:dynamodb:us-east-1:658980432945:table/FraudTransactions/index/by-day",
-                "arn:aws:dynamodb:us-east-1:658980432945:table/FraudTransactions/index/flagged"
+                "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/FraudTransactions",
+                "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/FraudTransactions/index/by-day",
+                "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/FraudTransactions/index/flagged"
             ]
         }
     ]

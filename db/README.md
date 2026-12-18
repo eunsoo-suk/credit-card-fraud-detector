@@ -7,7 +7,7 @@ Owners: Eunsoo, Mario. Input contract: `docs/event_schema.json` (v1).
 | Item | Value |
 |---|---|
 | Table | `FraudTransactions` |
-| ARN | `arn:aws:dynamodb:us-east-1:658980432945:table/FraudTransactions` |
+| ARN | `arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/FraudTransactions` (created by `scripts/deploy_backend.py`) |
 | Region | `us-east-1` |
 | Billing | On-demand (PAY_PER_REQUEST) |
 | TTL | `expires_at` = `emitted_at` + 30 days (items auto-delete; change `DEFAULT_TTL_DAYS` in `db/schema.py`) |

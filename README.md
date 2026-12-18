@@ -80,8 +80,10 @@ The sparse `flagged` index holds only flagged items, so finding recent fraud cos
 ## Run it
 
 Windows PowerShell, from the repo root. Needs AWS CLI v2 signed in (`us-east-1`),
-`pip install -r requirements.txt`, `data/fraudTest.csv` from Kaggle, and a finished
-SageMaker training job.
+`pip install -r requirements.txt -r sagemaker/requirements-local.txt`, `data/fraudTest.csv`
+from Kaggle, and a finished SageMaker training job.
+**Starting from an empty AWS account?** Follow [`docs/REPRODUCE.md`](docs/REPRODUCE.md)
+(data, bucket and role setup, training, run, full cleanup).
 
 ```powershell
 python scripts\make_demo_csv.py            # first time only: writes data\demo_mixed.csv
@@ -112,7 +114,9 @@ python sagemaker\deploy_boto3.py --delete                            # keeps the
 | `lambdas/writer/` | `handler.py` (store, score, save), `scorer.py` (features + SageMaker call) |
 | `lambdas/reader/` | read API |
 | `db/` | table and GSI design (`schema.py`), DynamoDB access (`repository.py`), IAM policies |
-| `sagemaker/` | training and endpoint deployment |
+| `sagemaker/` | training data prep, AWS setup (`setup_aws.py`), training and endpoint deployment |
+| `data/` | training/validation parquet, demo stream CSV, measured latency (raw Kaggle CSVs not included) |
+| `docs/` | `REPRODUCE.md` (rebuild from scratch), validation notes, figures |
 | `dashboard/` | live dashboard |
 | `scripts/` | deploy and management scripts |
 

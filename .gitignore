@@ -1,10 +1,10 @@
-cat > .gitignore <<'EOF'
 .venv*/
 venv/
 __pycache__/
 *.pyc
 .env
 .env.*
+!.env.example
 .aws/
 .local/
 data/*
@@ -20,4 +20,3 @@ data/*
 *.pem
 *.key
 .DS_Store
-EOF

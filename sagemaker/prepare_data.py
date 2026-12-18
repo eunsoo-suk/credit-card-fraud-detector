@@ -9,9 +9,10 @@ must match the writer Lambda's feature code (lambdas/writer/scorer.py) exactly:
   category, gender   plain text -> pandas category
   city_pop           int
 The last 20% of rows by time become val.parquet (early stopping only).
-fraudTest.csv is never used here; it stays the untouched holdout / replay stream.
+fraudTest.csv is never used for training. If it is present, it is converted to
+test.parquet (same features) so sagemaker/eval_val.py can report holdout metrics.
 
-    python sagemaker/prepare_data.py --csv data/fraudTrain.csv --out data
+    python sagemaker/prepare_data.py --csv data/fraudTrain.csv --test-csv data/fraudTest.csv --out data
 """
 import argparse
 from pathlib import Path
@@ -49,6 +50,8 @@ def build(df):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--csv", default="data/fraudTrain.csv")
+    p.add_argument("--test-csv", default="data/fraudTest.csv",
+                   help="holdout CSV converted to test.parquet if the file exists")
     p.add_argument("--out", default="data")
     p.add_argument("--val-fraction", type=float, default=0.2)
     a = p.parse_args()
@@ -69,6 +72,11 @@ def main():
     for name, d, lo, hi in (("train", train, 0, cut - 1), ("val", val, cut, len(data) - 1)):
         print(f"{name}: {len(d):,} rows, fraud {d[LABEL].mean():.4%}, "
               f"{sorted_t[lo]} .. {sorted_t[hi]}")
+
+    if a.test_csv and Path(a.test_csv).exists():
+        test, _ = build(pd.read_csv(a.test_csv, usecols=cols))
+        test.to_parquet(out / "test.parquet", index=False)
+        print(f"test: {len(test):,} rows, fraud {test[LABEL].mean():.4%} (holdout, not used for training)")
 
 
 if __name__ == "__main__":

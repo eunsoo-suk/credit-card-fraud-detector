@@ -1,4 +1,11 @@
+"""Score val.parquet and test.parquet with a local copy of the trained model.
+
+    python sagemaker/prepare_data.py          # writes data/test.parquet (needs data/fraudTest.csv)
+    # extract model.tar.gz from s3://<bucket>/model_artifacts/<job>/output/ into sagemaker/model_test/
+    python sagemaker/eval_val.py
+"""
 import json, sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
@@ -6,12 +13,14 @@ from sklearn.metrics import (
     precision_recall_curve, confusion_matrix,
 )
 
-sys.path.insert(0, "src")
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "data"
+sys.path.insert(0, str(HERE / "src"))
 import inference
 
 LABEL = "is_fraud"
 
-art = inference.model_fn("model_test")
+art = inference.model_fn(str(HERE / "model_test"))
 
 
 def score(df):
@@ -60,8 +69,8 @@ def evaluate(name, y, s, thresholds):
         print(f"precision>={target:.2f}: recall={rec[:-1][ok].max() if ok.any() else 0:.4f}")
 
 
-val = pd.read_parquet("data/val.parquet")
-test = pd.read_parquet("data/test.parquet")
+val = pd.read_parquet(DATA / "val.parquet")
+test = pd.read_parquet(DATA / "test.parquet")
 y_val, y_test = val[LABEL].to_numpy(), test[LABEL].to_numpy()
 s_val, s_test = score(val), score(test)
 

@@ -128,10 +128,13 @@ def ensure_table(session, table):
 
 
 def load_policy(name, table_arn):
-    """Mario's least-privilege policies, re-targeted at the actual table ARN."""
+    """Mario's least-privilege policies, re-targeted at the actual table ARN.
+
+    The JSON files use a placeholder ARN so no account ID is stored in the repo.
+    """
     text = (ROOT / "db" / "iam" / name).read_text()
-    default_arn = "arn:aws:dynamodb:us-east-1:658980432945:table/FraudTransactions"
-    return json.loads(text.replace(default_arn, table_arn))
+    placeholder_arn = "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/FraudTransactions"
+    return json.loads(text.replace(placeholder_arn, table_arn))
 
 
 # ------------------------------------------------------------------ actions

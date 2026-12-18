@@ -3,10 +3,11 @@ import boto3
 import numpy as np
 import pandas as pd
 
-runtime = boto3.client("sagemaker-runtime", region_name="us-east-1")
-NAME = "fraud-detector-serverless"
+from aws_config import ENDPOINT as NAME, REGION, ROOT
 
-val = pd.read_parquet("data/val.parquet")
+runtime = boto3.client("sagemaker-runtime", region_name=REGION)
+
+val = pd.read_parquet(ROOT / "data" / "val.parquet")
 sample = pd.concat([val[val.is_fraud == 1].head(3), val[val.is_fraud == 0].head(2)])
 rows = sample.drop(columns=["is_fraud"]).astype(object).to_dict(orient="records")
 

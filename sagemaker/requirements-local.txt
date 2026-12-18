@@ -1,3 +1,10 @@
+# Your machine (not the SageMaker containers): training launcher, deploy and local evaluation
 sagemaker<3
 boto3
 python-dotenv
+scikit-learn
+pandas
+numpy
+pyarrow
+lightgbm==4.6.0
+joblib
