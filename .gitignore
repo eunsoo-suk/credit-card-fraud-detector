@@ -7,9 +7,15 @@ __pycache__/
 .env.*
 .aws/
 .local/
-data/
+data/*
 *.csv
 !examples/synthetic_sample.csv
+# Small derived data kept in the repo (raw Kaggle CSVs stay ignored)
+!data/train.parquet
+!data/val.parquet
+!data/demo_mixed.csv
+!data/latency_scan.json
+!data/latency_rows.csv
 *.zip
 *.pem
 *.key
